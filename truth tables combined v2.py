@@ -92,5 +92,6 @@ def main():
     print(f"\nTotal True results: {true_count} out of {len(combinations)}")
 
 
-main()
+if __name__ == "__main__":
+    main()
 
