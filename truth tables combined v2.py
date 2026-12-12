@@ -24,7 +24,7 @@ def get_operations():
     return operations
 
 
-def main():
+def run_once():
     operations = get_operations()
 
     print("\nChoose a logical operation:\n")
@@ -91,7 +91,20 @@ def main():
     print("-" * 40)
     print(f"\nTotal True results: {true_count} out of {len(combinations)}")
 
+def main():
+    while True:
+        run_once()
 
+        while True:
+            again = input("\nWould you like to try another operation? (y/n): ").strip().lower()
+
+            if again in ("y", "yes"):
+                break
+            elif again in ("n", "no"):
+                print("\nThanks for using the Truth Table Generator!")
+                return
+            else:
+                print("Please enter y or n.")
 if __name__ == "__main__":
     main()
 
