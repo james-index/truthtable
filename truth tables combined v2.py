@@ -1,4 +1,4 @@
-
+# Version controlled with GitHub
 def get_operations():
     operations = {
         # Unary operations
