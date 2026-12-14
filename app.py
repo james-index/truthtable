@@ -41,11 +41,11 @@ st.subheader("Representations")
 col1, col2 = st.columns(2)
 
 with col1:
-    st.markdown("**Python expression**")
-    st.code(python_code, language="python")
-
     st.markdown("**Lambda calculus**")
     st.write(lambda_notation)
+
+    st.markdown("**Python expression**")
+    st.code(python_code, language="python")
 
 with col2:
     st.markdown("**Python lambda**")
