@@ -1,3 +1,4 @@
+import matplotlib.pyplot as plt
 def get_operations():
     operations = {
         # Unary operations
@@ -23,6 +24,46 @@ def get_operations():
 
     return operations
 
+def plot_truth_table(combinations, function, operation):
+
+    results = [function(p, q, r) for p, q, r in combinations]
+
+    rows = [
+        [str(p), str(q), str(r), str(result)]
+        for (p, q, r), result in zip(combinations, results)
+    ]
+
+    cell_colours = [
+        [
+            "mediumseagreen" if value else "lightcoral"
+            for value in (p, q, r, result)
+        ]
+        for (p, q, r), result in zip(combinations, results)
+    ]
+
+    fig, ax = plt.subplots(figsize=(8, 5))
+
+    ax.axis("off")
+
+    table = ax.table(
+        cellText=rows,
+        colLabels=["P", "Q", "R", operation],
+        cellColours=cell_colours,
+        cellLoc="center",
+        loc="center"
+    )
+
+    table.auto_set_font_size(False)
+    table.set_fontsize(13)
+    table.scale(1, 1.8)
+
+    for cell in table.get_celld().values():
+        cell.set_edgecolor("white")
+
+    ax.set_title(f"Truth Table: {operation}", fontsize=16, pad=20)
+
+    plt.tight_layout()
+    plt.show()
 
 def run_once():
     operations = get_operations()
@@ -107,6 +148,8 @@ def run_once():
 
     print("-" * 40)
     print(f"\nTotal True results: {true_count} out of {len(combinations)}")
+
+    plot_truth_table(combinations, function, operation)
 
 def main():
     while True:
