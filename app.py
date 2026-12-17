@@ -1,96 +1,178 @@
+
 import streamlit as st
-import matplotlib.pyplot as plt
+import pandas as pd
 
 from logic import get_operations
 
 st.set_page_config(
     page_title="Truth Table Generator",
     page_icon="∧",
-    layout="centered"
+    layout="wide"
 )
 
 st.title("Truth Table Generator")
-
+st.caption("An interactive exploration of propositional logic")
 st.write("By James Lane and Madel Carinugan")
 
 st.divider()
 
-st.subheader("Select a logical operation")
-
 operations = get_operations()
 
-selected_operation = st.selectbox(
-    "Choose an operation:",
-    list(operations.keys())
+categories = {
+    "Unary operations": ["¬P", "¬Q", "¬R", "¬¬P"],
+
+    "Binary operations": [
+        "P ∧ Q", "P ∨ Q", "P ⊕ Q (XOR)",
+        "P → Q", "Q → P", "P ↔ Q (IFF)",
+        "Q ∧ P", "Q ∨ P"
+    ],
+
+    "Ternary operations": [
+        "P ∧ Q ∧ R", "P ∨ Q ∨ R",
+        "P ⊕ Q ⊕ R (XOR)",
+        "P → (Q → R)", "P ↔ Q ↔ R"
+    ],
+
+    "Compound expressions": [
+        "(P ∧ Q) ∨ R", "P ∧ (Q ∨ R)",
+        "(P → Q) ∧ (Q → R)",
+        "¬(P ∧ Q) ∨ R",
+        "P ∧ (Q → R)", "(P ∨ Q) ∧ R"
+    ],
+
+    "De Morgan's laws": [
+        "¬(P ∧ Q)", "¬P ∨ ¬Q",
+        "¬(P ∨ Q)", "¬P ∧ ¬Q"
+    ],
+
+    "Logical laws and equivalences": [
+        "P ∧ Q = Q ∧ P",
+        "P ∨ Q = Q ∨ P",
+        "(P ∧ Q) ∧ R", "P ∧ (Q ∧ R)",
+        "(P ∨ Q) ∨ R", "P ∨ (Q ∨ R)",
+        "P ∧ (Q ∨ R)",
+        "(P ∧ Q) ∨ (P ∧ R)",
+        "P ∨ (Q ∧ R)",
+        "(P ∨ Q) ∧ (P ∨ R)",
+        "¬P ∨ Q",
+        "(P → Q) ∧ (Q → P)"
+    ]
+}
+
+st.subheader("Explore logical operations")
+
+category = st.selectbox(
+    "Select a category:",
+    list(categories.keys())
 )
 
-st.write("Selected operation:", selected_operation)
+available_operations = [
+    name for name in categories[category]
+    if name in operations
+]
+
+selected_operation = st.selectbox(
+    "Select an operation:",
+    available_operations
+)
+
 details = operations[selected_operation]
 
 python_code = details[0]
 lambda_notation = details[1]
 lambda_code = details[2]
-set_notation = details[5]
 function = details[3]
 description = details[4]
+set_notation = details[5]
 
-st.write("Description:", description)
+st.divider()
 
-st.subheader("Representations")
+st.subheader(selected_operation)
+st.write(description)
 
-col1, col2 = st.columns(2)
+with st.expander("Mathematical and programming representations",
+                 expanded=True):
 
-with col1:
-    st.markdown("**Lambda calculus**")
-    st.write(lambda_notation)
+    col1, col2 = st.columns(2)
 
-    st.markdown("**Python expression**")
-    st.code(python_code, language="python")
+    with col1:
+        st.markdown("**Lambda calculus**")
+        st.write(lambda_notation)
 
-with col2:
-    st.markdown("**Python lambda**")
-    st.code(lambda_code, language="python")
+        st.markdown("**Python expression**")
+        st.code(python_code, language="python")
 
-    st.markdown("**Set theory**")
-    st.write(set_notation)
+    with col2:
+        st.markdown("**Python lambda**")
+        st.code(lambda_code, language="python")
 
-combinations = [
-    (True, True, True),
-    (True, True, False),
-    (True, False, True),
-    (True, False, False),
-    (False, True, True),
-    (False, True, False),
-    (False, False, True),
-    (False, False, False)
+        st.markdown("**Set theory**")
+        st.write(set_notation)
+
+import re
+from itertools import product
+
+# Identify which variables are used in the selected operation
+all_variables = ["p", "q", "r"]
+
+used_variables = [
+    variable
+    for variable in all_variables
+    if re.search(rf"\b{variable}\b", python_code)
 ]
 
-results = [function(p, q, r) for p, q, r in combinations]
+# Generate combinations for only the variables being used
+combinations = list(
+    product([True, False], repeat=len(used_variables))
+)
 
+# Evaluate each combination
+results = []
+
+for combination in combinations:
+    values = dict(zip(used_variables, combination))
+
+    p = values.get("p", False)
+    q = values.get("q", False)
+    r = values.get("r", False)
+
+    results.append(function(p, q, r))
+
+# Display T and F instead of True and False
 combinations_display = [
     ["T" if value else "F" for value in row]
     for row in combinations
 ]
 
-results_display = ["T" if value else "F" for value in results]
+results_display = [
+    "T" if value else "F"
+    for value in results
+]
 
-import pandas as pd
-
+# Build the table using only the relevant variables
 table_data = {
-    "P": [row[0] for row in combinations_display],
-    "Q": [row[1] for row in combinations_display],
-    "R": [row[2] for row in combinations_display],
-    selected_operation: results_display
+    variable.upper(): [
+        row[index] for row in combinations_display
+    ]
+    for index, variable in enumerate(used_variables)
 }
 
+table_data[selected_operation] = results_display
+
 df = pd.DataFrame(table_data)
+
+
 def colour_truth_value(value):
     if value == "T":
         return "background-color: lightgreen; text-align: center"
-    else:
-        return "background-color: lightcoral; text-align: center"
+    return "background-color: lightcoral; text-align: center"
 
 
 styled_df = df.style.map(colour_truth_value)
+
 st.subheader("Truth Table")
-st.dataframe(styled_df, hide_index=True, use_container_width=True)
+st.dataframe(
+    styled_df,
+    hide_index=True,
+    use_container_width=True
+)
