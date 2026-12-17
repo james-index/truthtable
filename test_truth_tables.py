@@ -1,17 +1,8 @@
 
-import importlib.util
-from pathlib import Path
 from itertools import product
 import unittest
 
-# Load the main program without running its menu
-file_path = Path(__file__).with_name("truth tables v3.py")
-
-spec = importlib.util.spec_from_file_location("truth_table_generator", file_path)
-module = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(module)
-
-get_operations = module.get_operations
+from logic import get_operations
 
 
 class TestTruthTables(unittest.TestCase):
