@@ -9,6 +9,69 @@ st.set_page_config(
     page_icon="∧",
     layout="wide"
 )
+st.markdown("""
+<style>
+[data-testid="stExpander"] summary,
+[data-testid="stExpander"] summary span,
+[data-testid="stExpander"] summary p {
+    color: #1e293b !important;
+}
+</style>
+""", unsafe_allow_html=True)
+st.markdown("""
+<style>
+/* Main background */
+.stApp {
+    background-color: #101827;
+    color: #E5EDF5;
+}
+
+/* Main content area */
+.block-container {
+    padding-top: 2.5rem;
+    max-width: 1150px;
+}
+
+/* Main title */
+h1 {
+    color: #F0F6FC !important;
+    font-size: 2.8rem !important;
+    font-weight: 700 !important;
+}
+
+/* Section headings */
+h2, h3 {
+    color: #55D6BE !important;
+}
+
+/* General text */
+p, label, .stMarkdown {
+    color: #CBD5E1;
+}
+
+/* Select box */
+.stSelectbox > div > div {
+    background-color: #1E293B;
+    border: 1px solid #35516A;
+    border-radius: 8px;
+}
+
+/* Cards and containers */
+div[data-testid="stVerticalBlockBorderWrapper"] {
+    background-color: #172436;
+    border: 1px solid #2C455D;
+    border-radius: 12px;
+    padding: 1rem;
+}
+
+/* Divider */
+hr {
+    border-color: #35516A;
+}
+
+</style>
+""", unsafe_allow_html=True)
+
 
 st.title("Truth Table Generator")
 st.caption("An interactive exploration of propositional logic")
