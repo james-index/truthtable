@@ -7,9 +7,23 @@ from logic import get_operations
 
 class TestTruthTables(unittest.TestCase):
 
-    def test_all_operations(self):
-        operations = get_operations()
+    def setUp(self):
+        self.operations = get_operations()
+        self.combinations = list(product([True, False], repeat=3))
 
+    def test_operation_count(self):
+        self.assertEqual(len(self.operations), 38)
+
+    def test_all_operations_return_boolean_values(self):
+        for name, details in self.operations.items():
+            function = details[3]
+
+            for p, q, r in self.combinations:
+                with self.subTest(operation=name, P=p, Q=q, R=r):
+                    result = function(p, q, r)
+                    self.assertIsInstance(result, bool)
+
+    def test_original_operations(self):
         expected = {
             "¬P": lambda p, q, r: not p,
             "¬Q": lambda p, q, r: not q,
@@ -27,24 +41,84 @@ class TestTruthTables(unittest.TestCase):
             "P ↔ Q ↔ R": lambda p, q, r: p == q == r,
         }
 
-        self.assertEqual(len(operations), 38)
-
         for name, expected_function in expected.items():
+            actual_function = self.operations[name][3]
 
-            with self.subTest(operation=name):
+            for p, q, r in self.combinations:
+                with self.subTest(operation=name, P=p, Q=q, R=r):
+                    self.assertEqual(
+                        actual_function(p, q, r),
+                        expected_function(p, q, r)
+                    )
 
-                self.assertIn(name, operations)
+    def test_double_negation(self):
+        for p, q, r in self.combinations:
+            self.assertEqual(
+                self.operations["¬¬P"][3](p, q, r), p
+            )
 
-                actual_function = operations[name][3]
+    def test_de_morgans_first_law(self):
+        left = self.operations["¬(P ∧ Q)"][3]
+        right = self.operations["¬P ∨ ¬Q"][3]
 
-                for p, q, r in product([True, False], repeat=3):
+        for p, q, r in self.combinations:
+            self.assertEqual(left(p, q, r), right(p, q, r))
 
-                    with self.subTest(P=p, Q=q, R=r):
+    def test_de_morgans_second_law(self):
+        left = self.operations["¬(P ∨ Q)"][3]
+        right = self.operations["¬P ∧ ¬Q"][3]
 
-                        actual = actual_function(p, q, r)
-                        correct = expected_function(p, q, r)
+        for p, q, r in self.combinations:
+            self.assertEqual(left(p, q, r), right(p, q, r))
 
-                        self.assertEqual(actual, correct)
+    def test_commutative_laws(self):
+        for p, q, r in self.combinations:
+            self.assertTrue(
+                self.operations["P ∧ Q = Q ∧ P"][3](p, q, r)
+            )
+            self.assertTrue(
+                self.operations["P ∨ Q = Q ∨ P"][3](p, q, r)
+            )
+
+    def test_associative_laws(self):
+        for p, q, r in self.combinations:
+            and_left = self.operations["(P ∧ Q) ∧ R"][3]
+            and_right = self.operations["P ∧ (Q ∧ R)"][3]
+            or_left = self.operations["(P ∨ Q) ∨ R"][3]
+            or_right = self.operations["P ∨ (Q ∨ R)"][3]
+
+            self.assertEqual(and_left(p, q, r), and_right(p, q, r))
+            self.assertEqual(or_left(p, q, r), or_right(p, q, r))
+
+    def test_distributive_laws(self):
+        for p, q, r in self.combinations:
+            and_left = self.operations["P ∧ (Q ∨ R)"][3]
+            and_right = self.operations["(P ∧ Q) ∨ (P ∧ R)"][3]
+            or_left = self.operations["P ∨ (Q ∧ R)"][3]
+            or_right = self.operations["(P ∨ Q) ∧ (P ∨ R)"][3]
+
+            self.assertEqual(and_left(p, q, r), and_right(p, q, r))
+            self.assertEqual(or_left(p, q, r), or_right(p, q, r))
+
+    def test_implication_equivalence(self):
+        implication = self.operations["P → Q"][3]
+        equivalent = self.operations["¬P ∨ Q"][3]
+
+        for p, q, r in self.combinations:
+            self.assertEqual(
+                implication(p, q, r),
+                equivalent(p, q, r)
+            )
+
+    def test_biconditional_equivalence(self):
+        biconditional = self.operations["P ↔ Q (IFF)"][3]
+        equivalent = self.operations["(P → Q) ∧ (Q → P)"][3]
+
+        for p, q, r in self.combinations:
+            self.assertEqual(
+                biconditional(p, q, r),
+                equivalent(p, q, r)
+            )
 
 
 if __name__ == "__main__":
