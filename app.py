@@ -74,6 +74,13 @@ hr {
 
 
 st.title("Truth Table Generator")
+st.markdown("""
+<div style="display: flex; align-items: center; gap: 10px; margin-top: -8px; margin-bottom: 20px;">
+    <span style="background-color: #123C3A; color: #55D6BE; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: bold; letter-spacing: 1px;">● LIVE</span>
+    <span style="color: #94A3B8; font-size: 13px;">Interactive logic engine</span>
+</div>
+<div style="height: 2px; background: linear-gradient(90deg, #55D6BE, transparent); margin-bottom: 20px;"></div>
+""", unsafe_allow_html=True)
 st.caption("An interactive exploration of propositional logic")
 st.write("By James Lane and Madel Carinugan")
 
