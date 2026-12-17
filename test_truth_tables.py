@@ -27,7 +27,7 @@ class TestTruthTables(unittest.TestCase):
             "P ↔ Q ↔ R": lambda p, q, r: p == q == r,
         }
 
-        self.assertEqual(len(operations), 14)
+        self.assertEqual(len(operations), 38)
 
         for name, expected_function in expected.items():
 
