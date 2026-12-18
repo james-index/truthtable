@@ -1,25 +1,30 @@
 
 import streamlit as st
 import pandas as pd
+import re
+from itertools import product
 
 from logic import get_operations
+
+
+# --------------------------------------------------
+# PAGE CONFIGURATION
+# --------------------------------------------------
 
 st.set_page_config(
     page_title="Truth Table Generator",
     page_icon="∧",
     layout="wide"
 )
+
+
+# --------------------------------------------------
+# CUSTOM STYLING
+# --------------------------------------------------
+
 st.markdown("""
 <style>
-[data-testid="stExpander"] summary,
-[data-testid="stExpander"] summary span,
-[data-testid="stExpander"] summary p {
-    color: #1e293b !important;
-}
-</style>
-""", unsafe_allow_html=True)
-st.markdown("""
-<style>
+
 /* Main background */
 .stApp {
     background-color: #101827;
@@ -49,11 +54,31 @@ p, label, .stMarkdown {
     color: #CBD5E1;
 }
 
-/* Select box */
+/* Select box appearance */
 .stSelectbox > div > div {
-    background-color: #1E293B;
+    background-color: #1E293B !important;
     border: 1px solid #35516A;
     border-radius: 8px;
+}
+
+/* Force bright text in select boxes */
+[data-testid="stSelectbox"] * {
+    color: #F0F6FC !important;
+    -webkit-text-fill-color: #F0F6FC !important;
+    opacity: 1 !important;
+}
+
+/* Dropdown options */
+[data-testid="stSelectbox"] [role="option"] {
+    color: #F0F6FC !important;
+    background-color: #1E293B !important;
+}
+
+/* Expander heading */
+[data-testid="stExpander"] summary,
+[data-testid="stExpander"] summary span,
+[data-testid="stExpander"] summary p {
+    color: #1e293b !important;
 }
 
 /* Cards and containers */
@@ -73,7 +98,12 @@ hr {
 """, unsafe_allow_html=True)
 
 
+# --------------------------------------------------
+# PAGE HEADER
+# --------------------------------------------------
+
 st.title("Truth Table Generator")
+
 st.markdown("""
 <div style="display: flex; align-items: center; gap: 10px; margin-top: -8px; margin-bottom: 20px;">
     <span style="background-color: #123C3A; color: #55D6BE; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: bold; letter-spacing: 1px;">● LIVE</span>
@@ -81,15 +111,23 @@ st.markdown("""
 </div>
 <div style="height: 2px; background: linear-gradient(90deg, #55D6BE, transparent); margin-bottom: 20px;"></div>
 """, unsafe_allow_html=True)
+
 st.caption("An interactive exploration of propositional logic")
 st.write("By James Lane and Madel Carinugan")
 
 st.divider()
 
+
+# --------------------------------------------------
+# LOGICAL OPERATIONS
+# --------------------------------------------------
+
 operations = get_operations()
 
 categories = {
-    "Unary operations": ["¬P", "¬Q", "¬R", "¬¬P"],
+    "Unary operations": [
+        "¬P", "¬Q", "¬R", "¬¬P"
+    ],
 
     "Binary operations": [
         "P ∧ Q", "P ∨ Q", "P ⊕ Q (XOR)",
@@ -129,6 +167,11 @@ categories = {
     ]
 }
 
+
+# --------------------------------------------------
+# OPERATION SELECTION
+# --------------------------------------------------
+
 st.subheader("Explore logical operations")
 
 category = st.selectbox(
@@ -155,13 +198,20 @@ function = details[3]
 description = details[4]
 set_notation = details[5]
 
+
+# --------------------------------------------------
+# MATHEMATICAL AND PROGRAMMING REPRESENTATIONS
+# --------------------------------------------------
+
 st.divider()
 
 st.subheader(selected_operation)
 st.write(description)
 
-with st.expander("Mathematical and programming representations",
-                 expanded=True):
+with st.expander(
+    "Mathematical and programming representations",
+    expanded=True
+):
 
     col1, col2 = st.columns(2)
 
@@ -179,10 +229,11 @@ with st.expander("Mathematical and programming representations",
         st.markdown("**Set theory**")
         st.write(set_notation)
 
-import re
-from itertools import product
 
-# Identify which variables are used in the selected operation
+# --------------------------------------------------
+# GENERATE TRUTH TABLE
+# --------------------------------------------------
+
 all_variables = ["p", "q", "r"]
 
 used_variables = [
@@ -191,15 +242,14 @@ used_variables = [
     if re.search(rf"\b{variable}\b", python_code)
 ]
 
-# Generate combinations for only the variables being used
 combinations = list(
     product([True, False], repeat=len(used_variables))
 )
 
-# Evaluate each combination
 results = []
 
 for combination in combinations:
+
     values = dict(zip(used_variables, combination))
 
     p = values.get("p", False)
@@ -208,7 +258,11 @@ for combination in combinations:
 
     results.append(function(p, q, r))
 
-# Display T and F instead of True and False
+
+# --------------------------------------------------
+# FORMAT TABLE
+# --------------------------------------------------
+
 combinations_display = [
     ["T" if value else "F" for value in row]
     for row in combinations
@@ -219,10 +273,10 @@ results_display = [
     for value in results
 ]
 
-# Build the table using only the relevant variables
 table_data = {
     variable.upper(): [
-        row[index] for row in combinations_display
+        row[index]
+        for row in combinations_display
     ]
     for index, variable in enumerate(used_variables)
 }
@@ -232,15 +286,27 @@ table_data[selected_operation] = results_display
 df = pd.DataFrame(table_data)
 
 
+# --------------------------------------------------
+# COLOUR-CODE TRUTH VALUES
+# --------------------------------------------------
+
 def colour_truth_value(value):
+
     if value == "T":
         return "background-color: lightgreen; text-align: center"
+
     return "background-color: lightcoral; text-align: center"
 
 
 styled_df = df.style.map(colour_truth_value)
 
+
+# --------------------------------------------------
+# DISPLAY TRUTH TABLE
+# --------------------------------------------------
+
 st.subheader("Truth Table")
+
 st.dataframe(
     styled_df,
     hide_index=True,
